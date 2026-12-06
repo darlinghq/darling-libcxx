@@ -25,7 +25,9 @@
 
 _LIBCPP_BEGIN_NAMESPACE_STD
 
-#if __has_builtin(__decay)
+// DARLING: GCC (which builds the ppc slice) has the builtin too, but does not accept it in a function signature, where
+// libc++ uses __decay_t (std::__to_address, filesystem::path); it gets the library version.
+#if __has_builtin(__decay) && !defined(_LIBCPP_COMPILER_GCC)
 template <class _Tp>
 using __decay_t _LIBCPP_NODEBUG = __decay(_Tp);
 

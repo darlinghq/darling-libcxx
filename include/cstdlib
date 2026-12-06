@@ -141,7 +141,9 @@ using ::wctomb _LIBCPP_USING_IF_EXISTS;
 using ::mbstowcs _LIBCPP_USING_IF_EXISTS;
 using ::wcstombs _LIBCPP_USING_IF_EXISTS;
 #endif
-#if !defined(_LIBCPP_CXX03_LANG)
+// DARLING: Darwin's C library has no quick_exit(). Without the using_if_exists attribute (GCC, which builds the ppc
+// slice) a using-declaration of a name the C library lacks is an error, so the two are left out there.
+#if !defined(_LIBCPP_CXX03_LANG) && (__has_attribute(__using_if_exists__) || !defined(__APPLE__))
 using ::at_quick_exit _LIBCPP_USING_IF_EXISTS;
 using ::quick_exit _LIBCPP_USING_IF_EXISTS;
 #endif

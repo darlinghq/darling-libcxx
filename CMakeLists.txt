@@ -114,3 +114,23 @@ target_compile_definitions(cxx_static PRIVATE
 )
 make_fat(cxx_static)
 
+
+# The ppc slice (opt-in, see cmake/darling_ppc.cmake), built with the GCC cross toolchain: the C++ library of the ppc
+# C++ code of the tree. Mac OS X 10.5 had no libc++, so no program of its time links it.
+if (DARLING_PPC)
+	darling_ppc_library(cxx
+		SOURCES ${cxx_sources}
+		COMPILE_OPTIONS -std=gnu++23 -fexceptions -frtti -fvisibility=hidden -fvisibility-inlines-hidden
+			"-I${CMAKE_CURRENT_SOURCE_DIR}/src"
+		INSTALL_NAME /usr/lib/libc++.1.dylib
+		OUTPUT_NAME libc++.1.dylib
+		LIBRARIES system launch system_notify system_asl system_dnssd system_kernel system_c system_malloc
+			system_pthread platform system_dyld compiler_rt macho keymgr unwind system_m system_blocks system_info
+			system_coreservices
+		REEXPORT cxxabi
+		LINK_OPTIONS -unexported_symbols_list "${CMAKE_CURRENT_SOURCE_DIR}/lib/libc++unexp.exp"
+		STATIC_LIBGCC
+		# the unwinder (_Unwind_Resume, libunwind) is hidden from a link for Mac OS X 10.5, which had it in libgcc_s
+		ALLOW_UNDEFINED)
+	darling_ppc_merge(cxx cxx)
+endif ()
