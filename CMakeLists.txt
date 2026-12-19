@@ -8,12 +8,17 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -nostdinc -std=c++23 -fvisibility=hidden
 include_directories(
 	BEFORE ${CMAKE_CURRENT_SOURCE_DIR}/include
 	${CMAKE_CURRENT_SOURCE_DIR}/src
+	${CMAKE_CURRENT_SOURCE_DIR}/src/llvm-libc
 )
 
 # The source list and definitions follow libcxx/src/CMakeLists.txt for an Apple build
 # (cmake/caches/Apple.cmake): threads, random_device, localization and filesystem on,
 # libc++abi as the ABI library and the provider of operator new/delete, no time zone database.
 add_definitions(-D_LIBCPP_BUILDING_LIBRARY=1 -DLIBCXX_BUILDING_LIBCXXABI=1 -D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES=1)
+
+# DARLING: src/llvm-libc is the subset of the llvmorg-20.1.0 libc/ tree (LLVM-libc "shared" headers) that
+# src/include/from_chars_floating_point.h includes; LIBC_NAMESPACE is what that code requires.
+add_definitions(-DLIBC_NAMESPACE=__llvm_libc_common_utils)
 
 set(cxx_sources
 	src/algorithm.cpp
@@ -121,7 +126,7 @@ if (DARLING_PPC)
 	darling_ppc_library(cxx
 		SOURCES ${cxx_sources}
 		COMPILE_OPTIONS -std=gnu++23 -fexceptions -frtti -fvisibility=hidden -fvisibility-inlines-hidden
-			"-I${CMAKE_CURRENT_SOURCE_DIR}/src"
+			"-I${CMAKE_CURRENT_SOURCE_DIR}/src" "-I${CMAKE_CURRENT_SOURCE_DIR}/src/llvm-libc"
 		INSTALL_NAME /usr/lib/libc++.1.dylib
 		OUTPUT_NAME libc++.1.dylib
 		LIBRARIES system launch system_notify system_asl system_dnssd system_kernel system_c system_malloc
